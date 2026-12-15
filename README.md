@@ -170,7 +170,7 @@ What runs on droidsim: `launchApp` (with `clearState`/`stopApp`), `tapOn`/`doubl
 `copyTextFrom`/`pasteText`, `takeScreenshot`, `setLocation`, `setOrientation`, `stopApp`/`killApp`/`clearState`,
 `runFlow`, `runScript`, `evalScript`, `repeat`, `retry`, conditions and `env`. Compose and classic View UIs are both
 visible to selectors. Not on droidsim: XPath/CSS/`className` selectors, `openNotifications`, airplane mode,
-screen recording and `addMedia` ([full list](docs/droidsim.md#what-stays-on-an-emulator)).
+in-flow `startRecording` and `addMedia` (`--video` works) ([full list](docs/droidsim.md#what-stays-on-an-emulator)).
 
 ## Mix droidsim and emulators
 

@@ -56,6 +56,9 @@ type Client struct {
 	launchers map[string]string
 	settleOn  bool // fast settle mode (settle.go)
 	settleCfg core.SettleConfig
+
+	recMu sync.Mutex
+	rec   *recording // screen recording in progress (recording.go)
 }
 
 // snapshot is one view dump, converted and parsed.

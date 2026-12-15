@@ -18,8 +18,19 @@ import (
 
 const recordingDevicePath = "/sdcard/maestro-runner-recording.mp4"
 
+// clientRecorder returns the client's own screen recorder: a client that
+// captures the screen itself (droidsim, which has no screenrecord) records in
+// place of the device.
+func (d *Driver) clientRecorder() core.ScreenRecorder {
+	r, _ := d.client.(core.ScreenRecorder)
+	return r
+}
+
 // StartScreenRecording implements core.ScreenRecorder.
 func (d *Driver) StartScreenRecording() error {
+	if r := d.clientRecorder(); r != nil {
+		return r.StartScreenRecording()
+	}
 	if d.device == nil {
 		return fmt.Errorf("screen recording requires device access")
 	}
@@ -43,6 +54,9 @@ func (d *Driver) StartScreenRecording() error {
 
 // StopScreenRecording implements core.ScreenRecorder.
 func (d *Driver) StopScreenRecording(hostPath string) error {
+	if r := d.clientRecorder(); r != nil {
+		return r.StopScreenRecording(hostPath)
+	}
 	if d.device == nil {
 		return fmt.Errorf("screen recording requires device access")
 	}
