@@ -74,3 +74,40 @@ func TestStopScreenRecording_PullsAndCleansUp(t *testing.T) {
 		t.Errorf("device file not removed, last command: %s", last)
 	}
 }
+
+// recordingClient is a client that records the screen itself (as droidsim's).
+type recordingClient struct {
+	MockUIA2Client
+	started bool
+	stopped string
+}
+
+func (c *recordingClient) StartScreenRecording() error {
+	c.started = true
+	return nil
+}
+
+func (c *recordingClient) StopScreenRecording(hostPath string) error {
+	c.stopped = hostPath
+	return nil
+}
+
+func TestScreenRecording_DelegatesToRecordingClient(t *testing.T) {
+	shell := &recordingShell{}
+	client := &recordingClient{}
+	d := &Driver{client: client, device: shell}
+
+	if err := d.StartScreenRecording(); err != nil {
+		t.Fatal(err)
+	}
+	host := filepath.Join(t.TempDir(), "recording.mp4")
+	if err := d.StopScreenRecording(host); err != nil {
+		t.Fatal(err)
+	}
+	if !client.started || client.stopped != host {
+		t.Errorf("client recorder not used: started=%v stopped=%q", client.started, client.stopped)
+	}
+	if len(shell.commands) != 0 {
+		t.Errorf("device shell used while the client records: %v", shell.commands)
+	}
+}

@@ -126,7 +126,8 @@ Maestro commands and selectors that droidsim does not support (the step fails wi
 
 - `openNotifications`, and anything else that needs the status bar or system UI.
 - `setAirplaneMode` / `toggleAirplaneMode`, and other network toggles.
-- `startRecording` and `stopRecording`.
+- `startRecording` and `stopRecording` inside a flow. Whole-flow recording with `--video`/`--record` works: see
+  [Screen recording](#screen-recording).
 - `addMedia`.
 - `openLink` and `openBrowser` for `http(s)` URLs, and other URLs no app in the run handles: they would open on the
   host Mac. App deep links (`myapp://...`) that the app under test handles work.
@@ -160,6 +161,19 @@ Other limits:
 
 Anything not listed that fails on droidsim is a bug to report. Anything listed here that starts working in a later
 version is a documentation change, not a code change.
+
+## Screen recording
+
+`--video always|on-failure` and `--record` work on droidsim and put `recording.mp4` in the flow's report assets, as on
+an emulator. droidsim has no `screenrecord`, so the runner records host-side: it takes a screenshot through the control
+socket whenever the app's frame counters moved, at most once per 100 ms, and ffmpeg turns the frames into an MP4 that
+keeps their real timing. A still screen costs two counter reads per tick and no screenshot.
+
+- Needs `ffmpeg` on `PATH`. Without it the flow runs unrecorded and the run logs a warning.
+- The clip is at half the display size and plays in real time, at the rate the app drew, up to 10 frames per second.
+- `MAESTRO_DROIDSIM_RECORD_INTERVAL_MS` changes the shortest gap between frames (default 100).
+- Each screenshot draws the app's windows into an offscreen canvas, so recording adds some load on the host while a
+  flow runs.
 
 ## Launch timing
 
