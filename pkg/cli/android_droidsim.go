@@ -227,6 +227,7 @@ func createDroidsimDriver(cfg *RunConfig, dev *device.AndroidDevice, info device
 		AppBuild:     appBuild,
 	}
 	uiaDriver, client := dsdriver.New(sock, dev, platformInfo)
+	client.SetFlutterBridgeConfig(cfg.FlutterBridgePort, cfg.AppID)
 	client.SetSettleMode(cfg.SettleMode)
 	driver := dsdriver.WithAppState(uiaDriver, client) // EXPERIMENTAL app state
 	printSetupSuccess(fmt.Sprintf("droidsim driver ready (%s, %dx%d)", sock.Instance(), screenW, screenH))

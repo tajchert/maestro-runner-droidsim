@@ -250,9 +250,12 @@ maestro-runner --device 127.0.0.1:5584,emulator-5554 test flows/
 | `--android-target auto\|droidsim\|emulator` | which Android devices this run may use (env `MAESTRO_ANDROID_TARGET`) |
 | `--start-droidsim` | run on droidsim: reuse free instances, start more up to `--parallel N`, stop the started ones after. With `auto` it means the `droidsim` target: phones and emulators join only if listed in `--device`. Not with `emulator` |
 | `--emulator-tags a,b` | extra tags that mean "emulator only" for your project, e.g. `maps,payments` |
+| `--flutter-bridge-port N` | loopback HTTP port for Flutter apps built with the `AUTOTEST` semantics bridge (`-1` default auto-discovers via logcat, `>0` fixed port, `0` disables; env `MAESTRO_FLUTTER_BRIDGE_PORT`) |
 | `--settle-mode auto\|maestro\|fast` | `fast` ends `when`/`while` conditions and each scroll's find once the UI has settled instead of at the timeout; `auto` (default) is fast on droidsim only (env `MAESTRO_SETTLE_MODE`, [details](docs/droidsim.md#settle-mode)) |
 | `MAESTRO_DROIDSIM_PORTS=5588-5598` | ports `--start-droidsim` may use (default even ports 5584–5598) |
 | `--app-state-dir DIR` | EXPERIMENTAL: where the droidsim-only `saveAppState`/`restoreAppState` commands keep snapshots ([docs](docs/experimental-app-state.md)) |
+
+**Flutter apps on droidsim:** Flutter debug/profile builds rely on Dart VM Service which is unsupported on droidsim; to inspect Flutter semantics and drive text input on droidsim, build your Flutter app in `--release --dart-define=AUTOTEST=true` with the HTTP semantics bridge (binds an ephemeral port by default and auto-discovers via logcat; configure `--flutter-bridge-port N` for a fixed port or `0` to disable). Native Android and Compose apps run without a bridge.
 
 **What stays on an emulator** (tag those flows `emulator-only`): Google Play Services (Maps, fused location, most
 Firebase), permission dialogs (droidsim grants everything), other apps and system UI (notifications, Settings,

@@ -25,6 +25,7 @@ import (
 	cdpdriver "github.com/devicelab-dev/maestro-runner/pkg/driver/browser/cdp"
 	"github.com/devicelab-dev/maestro-runner/pkg/driver/mock"
 	wdadriver "github.com/devicelab-dev/maestro-runner/pkg/driver/wda"
+	"github.com/devicelab-dev/maestro-runner/pkg/droidsim"
 	"github.com/devicelab-dev/maestro-runner/pkg/emulator"
 	"github.com/devicelab-dev/maestro-runner/pkg/executor"
 	"github.com/devicelab-dev/maestro-runner/pkg/flow"
@@ -659,7 +660,9 @@ type RunConfig struct {
 	NoDriverInstall bool // Skip driver installation
 
 	// Flutter
-	NoFlutterFallback bool // Disable automatic Flutter VM Service fallback
+	NoFlutterFallback    bool // Disable automatic Flutter VM Service fallback
+	NoDroidsimCrashRetry bool // Disable automatic 1x infra retry on droidsim crash
+	FlutterBridgePort    int  // Loopback HTTP port for in-app Flutter bridge on droidsim (-1 auto-discover, >0 fixed, 0 disables)
 
 	// Android driver — TCP forward override
 	// Forces TCP-to-TCP adb forward instead of the Unix-socket forward
@@ -882,65 +885,67 @@ func runTest(c *cli.Context) error {
 	}
 
 	cfg := &RunConfig{
-		FlowPaths:          c.Args().Slice(),
-		ConfigPath:         configPath,
-		Env:                mergedEnv,
-		IncludeTags:        getStringSlice("include-tags"),
-		ExcludeTags:        getStringSlice("exclude-tags"),
-		OutputDir:          outputDir,
-		ReportBaseDir:      reportBaseDir,
-		ReportFile:         reportFile,
-		RetryFailed:        getBool("retry-failed"),
-		PauseOnFailure:     getBool("pause-on-failure"),
-		Retries:            getInt("retries"),
-		ShareHierarchy:     true,
-		Parallel:           parallel,
-		Continuous:         getBool("continuous"),
-		Headed:             getBool("headed"),
-		Browser:            getString("browser"),
-		UserDataDir:        getString("user-data-dir"),
-		WindowSize:         getString("window-size"),
-		Platform:           getString("platform"),
-		Devices:            parseDevices(getString("device")),
-		Verbose:            getBool("verbose"),
-		AppFile:            getString("app-file"),
-		AppFileSHA256:      getString("app-file-sha256"),
-		AppID:              appID,
-		Driver:             getString("driver"),
-		AppiumURL:          getString("appium-url"),
-		AppiumSessionFile:  getString("appium-session-file"),
-		CapsFile:           capsFile,
-		Capabilities:       caps,
-		NewCommandTimeout:  getInt("new-command-timeout"),
-		WaitForIdleTimeout: getInt("wait-for-idle-timeout"),
-		ConditionTimeout:   getInt("condition-timeout"),
-		SettleMode:         settleMode,
-		FindTimeout:        getInt("find-timeout"),
-		DisableAnimations:  getBool("disable-animations"),
-		Insecure:           getBool("insecure"),
-		StepDelay:          getInt("step-delay"),
-		TypingFrequency:    getInt("typing-frequency"),
-		TeamID:             getString("team-id"),
-		WDABundleID:        getString("wda-bundle-id"),
-		WDAURL:             getString("wda-url"),
-		ReuseWDA:           getBool("reuse-wda"),
-		StartEmulator:      getString("start-emulator"),
-		StartSimulator:     getString("start-simulator"),
-		AutoStartEmulator:  getBool("auto-start-emulator"),
-		ShutdownAfter:      getBool("shutdown-after"),
-		BootTimeout:        getInt("boot-timeout"),
-		AndroidTarget:      androidTarget,
-		StartDroidsim:      getBool("start-droidsim"),
-		EmulatorTags:       parseTagList(getStringSlice("emulator-tags")),
-		DriverStartTimeout: getInt("driver-start-timeout"),
-		NoAppInstall:       getBool("no-app-install"),
-		NoDriverInstall:    getBool("no-driver-install"),
-		NoFlutterFallback:  getBool("no-flutter-fallback"),
-		AndroidTCPForward:  getBool("android-tcp-forward"),
-		Artifacts:          parseArtifactMode(getString("artifacts")),
-		UpdateScreenshots:  getBool("update-screenshots"),
-		Record:             videoMode != videoNever,
-		RecordMode:         videoMode,
+		FlowPaths:            c.Args().Slice(),
+		ConfigPath:           configPath,
+		Env:                  mergedEnv,
+		IncludeTags:          getStringSlice("include-tags"),
+		ExcludeTags:          getStringSlice("exclude-tags"),
+		OutputDir:            outputDir,
+		ReportBaseDir:        reportBaseDir,
+		ReportFile:           reportFile,
+		RetryFailed:          getBool("retry-failed"),
+		PauseOnFailure:       getBool("pause-on-failure"),
+		Retries:              getInt("retries"),
+		ShareHierarchy:       true,
+		Parallel:             parallel,
+		Continuous:           getBool("continuous"),
+		Headed:               getBool("headed"),
+		Browser:              getString("browser"),
+		UserDataDir:          getString("user-data-dir"),
+		WindowSize:           getString("window-size"),
+		Platform:             getString("platform"),
+		Devices:              parseDevices(getString("device")),
+		Verbose:              getBool("verbose"),
+		AppFile:              getString("app-file"),
+		AppFileSHA256:        getString("app-file-sha256"),
+		AppID:                appID,
+		Driver:               getString("driver"),
+		AppiumURL:            getString("appium-url"),
+		AppiumSessionFile:    getString("appium-session-file"),
+		CapsFile:             capsFile,
+		Capabilities:         caps,
+		NewCommandTimeout:    getInt("new-command-timeout"),
+		WaitForIdleTimeout:   getInt("wait-for-idle-timeout"),
+		ConditionTimeout:     getInt("condition-timeout"),
+		SettleMode:           settleMode,
+		FindTimeout:          getInt("find-timeout"),
+		DisableAnimations:    getBool("disable-animations"),
+		Insecure:             getBool("insecure"),
+		StepDelay:            getInt("step-delay"),
+		TypingFrequency:      getInt("typing-frequency"),
+		TeamID:               getString("team-id"),
+		WDABundleID:          getString("wda-bundle-id"),
+		WDAURL:               getString("wda-url"),
+		ReuseWDA:             getBool("reuse-wda"),
+		StartEmulator:        getString("start-emulator"),
+		StartSimulator:       getString("start-simulator"),
+		AutoStartEmulator:    getBool("auto-start-emulator"),
+		ShutdownAfter:        getBool("shutdown-after"),
+		BootTimeout:          getInt("boot-timeout"),
+		AndroidTarget:        androidTarget,
+		StartDroidsim:        getBool("start-droidsim"),
+		EmulatorTags:         parseTagList(getStringSlice("emulator-tags")),
+		DriverStartTimeout:   getInt("driver-start-timeout"),
+		NoAppInstall:         getBool("no-app-install"),
+		NoDriverInstall:      getBool("no-driver-install"),
+		NoFlutterFallback:    getBool("no-flutter-fallback"),
+		NoDroidsimCrashRetry: getBool("no-droidsim-crash-retry"),
+		FlutterBridgePort:    getInt("flutter-bridge-port"),
+		AndroidTCPForward:    getBool("android-tcp-forward"),
+		Artifacts:            parseArtifactMode(getString("artifacts")),
+		UpdateScreenshots:    getBool("update-screenshots"),
+		Record:               videoMode != videoNever,
+		RecordMode:           videoMode,
 	}
 
 	// A --device without --platform: Maestro takes the platform from the
@@ -1891,6 +1896,7 @@ func executeSingleDevice(cfg *RunConfig, flows []flow.Flow) (*executor.RunResult
 		OnNestedFlowStart:  onNestedFlowStart,
 		OnFlowEnd:          onFlowEndWithCloud(cfg),
 		Pauser:             failurePauser(cfg, deviceInfo, driverName),
+		CheckInfraCrash:    makeDroidsimCrashChecker(cfg, driverName),
 	})
 
 	notifyCloudRunStart(cfg, len(flows))
@@ -1950,6 +1956,7 @@ func ExecuteFlowWithDriver(driver core.Driver, cfg *RunConfig, f flow.Flow) (*ex
 		OnNestedFlowStart:  onNestedFlowStart,
 		OnFlowEnd:          onFlowEndWithCloud(cfg),
 		Pauser:             failurePauser(cfg, deviceInfo, driverName),
+		CheckInfraCrash:    makeDroidsimCrashChecker(cfg, driverName),
 	})
 
 	notifyCloudRunStart(cfg, 1)
@@ -3228,10 +3235,33 @@ func createParallelRunner(cfg *RunConfig, workers []executor.DeviceWorker, platf
 		StepDelay:          cfg.StepDelay,
 		TypingFrequency:    cfg.TypingFrequency,
 		EmulatorTags:       cfg.EmulatorTags,
+		CheckInfraCrash:    makeDroidsimCrashChecker(cfg, driverName),
 		// Callbacks will be set per-worker in parallel.go with device info
 	}
 
 	return executor.NewParallelRunner(workers, runnerConfig)
+}
+
+func makeDroidsimCrashChecker(cfg *RunConfig, driverName string) executor.CrashCheckFunc {
+	if cfg.NoDroidsimCrashRetry {
+		return nil
+	}
+	return func(res executor.FlowResult, detail report.FlowDetail, startedAt time.Time) (bool, string) {
+		isDroidsim := driverName == "droidsim" ||
+			cfg.Driver == "droidsim" ||
+			strings.HasPrefix(detail.Device.Name, "droidsim")
+		if !isDroidsim {
+			return false, ""
+		}
+		crashed, logPath := droidsim.DetectCrash(droidsim.LogsDir(), cfg.AppID, startedAt, res.Error)
+		if !crashed {
+			return false, ""
+		}
+		if logPath != "" {
+			return true, fmt.Sprintf("infra retry: droidsim crash (log: %s)", logPath)
+		}
+		return true, "infra retry: droidsim crash"
+	}
 }
 
 // resolveAppiumAppVersion looks up the app's version name and build number for

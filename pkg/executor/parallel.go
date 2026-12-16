@@ -142,6 +142,7 @@ func (pr *ParallelRunner) Run(ctx context.Context, flows []flow.Flow) (*RunResul
 
 	// Results collection
 	results := make([]FlowResult, len(flows))
+	startedAt := make([]time.Time, len(flows))
 	var resultsMu sync.Mutex
 
 	totalFlows := len(flows)
@@ -282,6 +283,9 @@ func (pr *ParallelRunner) Run(ctx context.Context, flows []flow.Flow) (*RunResul
 					flowDetails[item.index].Device = deviceInfo
 
 					// Execute flow
+					resultsMu.Lock()
+					startedAt[item.index] = time.Now()
+					resultsMu.Unlock()
 					result := runner.executeFlow(ctx, item.flow, &flowDetails[item.index], indexWriter, item.index, totalFlows)
 					gate.record(&item.flow, result)
 					// Tag with the worker that produced it so cloud reporting can
@@ -307,7 +311,7 @@ func (pr *ParallelRunner) Run(ctx context.Context, flows []flow.Flow) (*RunResul
 	runRound(sequenceFirst(flows, longestFirst(flows, priorDurations)))
 	firstRound = false
 	if retries != nil {
-		retries.run(ctx, results, indexWriter, runRound)
+		retries.run(ctx, results, startedAt, indexWriter, runRound)
 	}
 
 	// Cleanup all workers after tests complete

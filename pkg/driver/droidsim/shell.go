@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/devicelab-dev/maestro-runner/pkg/droidsim"
+	"github.com/devicelab-dev/maestro-runner/pkg/logger"
 )
 
 // Shell is the uiautomator2 driver's ShellExecutor on droidsim. droidsim's
@@ -90,7 +91,9 @@ func (s *Shell) Shell(cmd string) (string, error) {
 			return "", err
 		}
 		s.client.ForgetLauncher(pkg)
-		return s.raw.Shell(c)
+		out, err := s.raw.Shell(c)
+		s.client.DiscoverBridge(pkg, 0)
+		return out, err
 	case strings.HasPrefix(c, "pidof "):
 		// One app runs per instance; it is pkg when one of its windows is.
 		if s.running(arg(1)) {
@@ -201,20 +204,28 @@ func (s *Shell) Shell(cmd string) (string, error) {
 	return s.raw.Shell(c)
 }
 
-// stopApp stops pkg through the socket and waits for it to exit. Nothing
-// running is success.
+// stopApp stops pkg through the socket and waits for it to exit (including
+// verifying any tracked host process/port is gone, force-killing after 10s).
 func (s *Shell) stopApp(pkg string) error {
+	oldPID, oldPort := s.client.bridgeTargetForStop(pkg)
+	s.client.clearBridge()
+
 	sock := s.client.sock
 	cx, cancel := context.WithTimeout(context.Background(), s.StopTimeout)
 	defer cancel()
-	if !sock.IsRunning(cx, pkg) {
-		return nil
+	var err error
+	if sock.IsRunning(cx, pkg) {
+		stopStart := time.Now()
+		if err = sock.ForceStop(cx, pkg); err != nil {
+			return err
+		}
+		s.client.Invalidate()
+		err = sock.WaitGone(cx, 20*time.Millisecond)
+		logger.Debug("droidsim: ForceStop+WaitGone %s took %s (err=%v)",
+			pkg, time.Since(stopStart).Round(time.Millisecond), err)
 	}
-	if err := sock.ForceStop(cx, pkg); err != nil {
-		return err
-	}
-	s.client.Invalidate()
-	return sock.WaitGone(cx, 20*time.Millisecond)
+	s.client.waitOldProcessGone(oldPID, oldPort)
+	return err
 }
 
 // running reports whether pkg is the app running on the instance.

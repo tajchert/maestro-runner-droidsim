@@ -21,6 +21,16 @@ import (
 // Tap Commands
 // ============================================================================
 
+// waitGestureIdle asks an optional GestureIdleWaiter client to wait for frame
+// scheduler idle before pointer gestures. Returns true when an idle check ran.
+func (d *Driver) waitGestureIdle(op string) bool {
+	gw, ok := d.client.(GestureIdleWaiter)
+	if !ok {
+		return false
+	}
+	return gw.WaitGestureIdle(op)
+}
+
 func (d *Driver) tapOn(step *flow.TapOnStep) *core.CommandResult {
 	// Check if using Point WITHOUT selector (screen-relative tap)
 	if step.Point != "" && step.Selector.IsEmpty() {
@@ -38,6 +48,13 @@ func (d *Driver) tapOn(step *flow.TapOnStep) *core.CommandResult {
 	if err != nil {
 		err = d.notFoundOrCrash(err)
 		return errorResult(err, fmt.Sprintf("Element not found: %v", err))
+	}
+	if d.waitGestureIdle("tapOn") {
+		elem, info, err = d.findElementForTap(step.Selector, step.IsOptional(), step.TimeoutMs)
+		if err != nil {
+			err = d.notFoundOrCrash(err)
+			return errorResult(err, fmt.Sprintf("Element not found: %v", err))
+		}
 	}
 	if info == nil {
 		return errorResult(fmt.Errorf("nil element info"), "Element info is nil")
@@ -94,6 +111,7 @@ func (d *Driver) tapOnPointWithCoords(point string) *core.CommandResult {
 		return errorResult(err, fmt.Sprintf("Invalid point coordinates: %v", err))
 	}
 
+	d.waitGestureIdle("tapOnPoint")
 	if err := d.client.Click(x, y); err != nil {
 		return errorResult(err, fmt.Sprintf("Failed to tap at point: %v", err))
 	}
@@ -155,6 +173,13 @@ func (d *Driver) doubleTapOn(step *flow.DoubleTapOnStep) *core.CommandResult {
 		err = d.notFoundOrCrash(err)
 		return errorResult(err, fmt.Sprintf("Element not found: %v", err))
 	}
+	if d.waitGestureIdle("doubleTapOn") {
+		elem, info, err = d.findElementForTap(step.Selector, step.IsOptional(), step.TimeoutMs)
+		if err != nil {
+			err = d.notFoundOrCrash(err)
+			return errorResult(err, fmt.Sprintf("Element not found: %v", err))
+		}
+	}
 
 	// For relative selectors elem is nil but we have bounds. An explicit
 	// `point:` also has to go through coordinates, since the element-scoped
@@ -187,6 +212,13 @@ func (d *Driver) longPressOn(step *flow.LongPressOnStep) *core.CommandResult {
 	if err != nil {
 		err = d.notFoundOrCrash(err)
 		return errorResult(err, fmt.Sprintf("Element not found: %v", err))
+	}
+	if d.waitGestureIdle("longPressOn") {
+		elem, info, err = d.findElementForTap(step.Selector, step.IsOptional(), step.TimeoutMs)
+		if err != nil {
+			err = d.notFoundOrCrash(err)
+			return errorResult(err, fmt.Sprintf("Element not found: %v", err))
+		}
 	}
 
 	duration := core.LongPressMs(step.DurationMs)
@@ -230,6 +262,7 @@ func (d *Driver) tapOnPoint(step *flow.TapOnPointStep) *core.CommandResult {
 		return errorResult(fmt.Errorf("no point specified"), "Either point or x/y coordinates required")
 	}
 
+	d.waitGestureIdle("tapOnPoint")
 	if step.DurationMs > 0 || step.LongPress {
 		duration := core.LongPressMs(step.DurationMs)
 		if err := d.client.LongClick(x, y, duration); err != nil {
@@ -470,6 +503,15 @@ func (d *Driver) eraseText(step *flow.EraseTextStep) *core.CommandResult {
 		chars = 50 // default
 	}
 
+	if eraser, ok := d.client.(TextEraser); ok {
+		if handled, err := eraser.EraseText(chars); handled {
+			if err != nil {
+				return errorResult(err, fmt.Sprintf("Failed to erase text: %v", err))
+			}
+			return successResult(fmt.Sprintf("Erased %d characters", chars), nil)
+		}
+	}
+
 	// Try optimized approach first (Clear or text replacement)
 	// This is much faster than pressing delete key N times (3 HTTP calls vs N calls)
 	active, err := d.client.ActiveElement()
@@ -524,6 +566,15 @@ func (d *Driver) eraseText(step *flow.EraseTextStep) *core.CommandResult {
 }
 
 func (d *Driver) hideKeyboard(_ *flow.HideKeyboardStep) *core.CommandResult {
+	if hider, ok := d.client.(DirectKeyboardHider); ok {
+		if handled, err := hider.DirectHideKeyboard(); handled {
+			if err != nil {
+				return errorResult(err, fmt.Sprintf("Failed to hide keyboard: %v", err))
+			}
+			return successResult("Keyboard hidden", nil)
+		}
+	}
+
 	// Appium's /appium/device/hide_keyboard is a no-op on some devices (notably
 	// several Samsung models): it returns success without closing the keyboard,
 	// so the next coordinate tap lands on the keyboard overlay (#42). We verify
@@ -600,6 +651,7 @@ func (d *Driver) inputRandom(step *flow.InputRandomStep) *core.CommandResult {
 // ============================================================================
 
 func (d *Driver) scroll(step *flow.ScrollStep) *core.CommandResult {
+	d.waitGestureIdle("scroll")
 	direction := strings.ToLower(step.Direction)
 	if direction == "" {
 		direction = "down"
@@ -931,10 +983,12 @@ func isElementNotFoundError(err error) bool {
 func (d *Driver) swipe(step *flow.SwipeStep) *core.CommandResult {
 	// Check if coordinate-based swipe (percentage or absolute)
 	if step.Start != "" && step.End != "" {
+		d.waitGestureIdle("swipe")
 		return d.swipeWithCoordinates(step.Start, step.End, step.Duration)
 	}
 
 	if step.StartX > 0 || step.StartY > 0 || step.EndX > 0 || step.EndY > 0 {
+		d.waitGestureIdle("swipe")
 		return d.swipeWithAbsoluteCoords(step.StartX, step.StartY, step.EndX, step.EndY, step.Duration)
 	}
 
@@ -956,6 +1010,12 @@ func (d *Driver) swipe(step *flow.SwipeStep) *core.CommandResult {
 		if err != nil {
 			return errorResult(err, fmt.Sprintf("Element not found for swipe: %v", err))
 		}
+		if d.waitGestureIdle("swipe") {
+			_, info, err = d.findElement(*step.Selector, step.IsOptional(), step.TimeoutMs)
+			if err != nil {
+				return errorResult(err, fmt.Sprintf("Element not found for swipe: %v", err))
+			}
+		}
 		if info != nil && info.Bounds.Width > 0 {
 			screenW, screenH, _ := d.screenSize() // (0,0) when unknown → far-edge clamp skipped
 			startX, startY, endX, endY, err := core.SwipeCoordsForElement(
@@ -967,6 +1027,7 @@ func (d *Driver) swipe(step *flow.SwipeStep) *core.CommandResult {
 		}
 	}
 
+	d.waitGestureIdle("swipe")
 	// No selector — use screen coordinates directly (matches Maestro behavior)
 	width, height, err := d.screenSize()
 	if err != nil {
@@ -2050,6 +2111,14 @@ func (d *Driver) waitUntil(step *flow.WaitUntilStep) *core.CommandResult {
 }
 
 func (d *Driver) waitForAnimationToEnd(step *flow.WaitForAnimationToEndStep) *core.CommandResult {
+	if waiter, ok := d.client.(AnimationWaiter); ok {
+		if handled, msg, err := waiter.WaitForAnimationToEnd(step.TimeoutMs); handled {
+			if err != nil {
+				return errorResult(err, fmt.Sprintf("waitForAnimationToEnd failed: %v", err))
+			}
+			return successResult(msg, nil)
+		}
+	}
 	return waitForScreenStatic(d, step.TimeoutMs)
 }
 

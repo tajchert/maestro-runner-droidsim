@@ -1,0 +1,316 @@
+{
+    "display": {
+        "width": 1080,
+        "height": 2400,
+        "densityDpi": 420,
+        "rotation": 0
+    },
+    "windows": [
+        {
+            "name": "vn.softdreams.easypos.staging/vn.softdreams.easypos.MainActivity/android.view.ViewRootImpl@912394",
+            "title": "vn.softdreams.easypos.staging/vn.softdreams.easypos.MainActivity",
+            "type": 1,
+            "frame": [
+                0,
+                0,
+                1080,
+                2400
+            ],
+            "relayouts": 2,
+            "drawsFinished": 1,
+            "focused": true,
+            "hasWindowFocus": true,
+            "inTouchMode": true,
+            "config": {
+                "screenWidthDp": 411,
+                "screenHeightDp": 914,
+                "smallestScreenWidthDp": 411,
+                "orientation": "portrait",
+                "densityDpi": 420,
+                "seq": 1,
+                "bounds": [
+                    0,
+                    0,
+                    1080,
+                    2400
+                ]
+            },
+            "appDisplay": {
+                "width": 1080,
+                "height": 2400,
+                "rotation": 0
+            },
+            "systemBarInsets": [
+                0,
+                0,
+                0,
+                0
+            ],
+            "contentArea": [
+                0,
+                0,
+                1080,
+                2400
+            ],
+            "root": {
+                "class": "com.android.internal.policy.DecorView",
+                "id": null,
+                "resourceId": null,
+                "bounds": [
+                    0,
+                    0,
+                    1080,
+                    2400
+                ],
+                "visibility": "VISIBLE",
+                "shown": true,
+                "focused": false,
+                "hasFocus": false,
+                "hasWindowFocus": true,
+                "focusable": false,
+                "enabled": true,
+                "clickable": false,
+                "children": [
+                    {
+                        "class": "e2.f$a",
+                        "id": null,
+                        "resourceId": null,
+                        "bounds": [
+                            0,
+                            0,
+                            0,
+                            0
+                        ],
+                        "visibility": "GONE",
+                        "shown": false,
+                        "focused": false,
+                        "hasFocus": false,
+                        "hasWindowFocus": true,
+                        "focusable": false,
+                        "enabled": true,
+                        "clickable": false
+                    },
+                    {
+                        "class": "android.widget.LinearLayout",
+                        "id": null,
+                        "resourceId": null,
+                        "bounds": [
+                            0,
+                            0,
+                            1080,
+                            2400
+                        ],
+                        "visibility": "VISIBLE",
+                        "shown": true,
+                        "focused": false,
+                        "hasFocus": false,
+                        "hasWindowFocus": true,
+                        "focusable": false,
+                        "enabled": true,
+                        "clickable": false,
+                        "children": [
+                            {
+                                "class": "android.view.ViewStub",
+                                "id": "action_mode_bar_stub",
+                                "resourceId": "android:id/action_mode_bar_stub",
+                                "bounds": [
+                                    0,
+                                    0,
+                                    0,
+                                    0
+                                ],
+                                "visibility": "GONE",
+                                "shown": false,
+                                "focused": false,
+                                "hasFocus": false,
+                                "hasWindowFocus": true,
+                                "focusable": false,
+                                "enabled": true,
+                                "clickable": false
+                            },
+                            {
+                                "class": "android.widget.FrameLayout",
+                                "id": "content",
+                                "resourceId": "android:id/content",
+                                "bounds": [
+                                    0,
+                                    0,
+                                    1080,
+                                    2400
+                                ],
+                                "visibility": "VISIBLE",
+                                "shown": true,
+                                "focused": false,
+                                "hasFocus": false,
+                                "hasWindowFocus": true,
+                                "focusable": false,
+                                "enabled": true,
+                                "clickable": false,
+                                "children": [
+                                    {
+                                        "class": "android.widget.FrameLayout",
+                                        "id": null,
+                                        "resourceId": "#0x1",
+                                        "bounds": [
+                                            0,
+                                            0,
+                                            1080,
+                                            2400
+                                        ],
+                                        "visibility": "VISIBLE",
+                                        "shown": true,
+                                        "focused": false,
+                                        "hasFocus": false,
+                                        "hasWindowFocus": true,
+                                        "focusable": false,
+                                        "enabled": true,
+                                        "clickable": false,
+                                        "children": [
+                                            {
+                                                "class": "io.flutter.embedding.android.FlutterView",
+                                                "id": null,
+                                                "resourceId": "#0x2",
+                                                "bounds": [
+                                                    0,
+                                                    0,
+                                                    1080,
+                                                    2400
+                                                ],
+                                                "visibility": "VISIBLE",
+                                                "shown": true,
+                                                "focused": false,
+                                                "hasFocus": false,
+                                                "hasWindowFocus": true,
+                                                "focusable": true,
+                                                "enabled": true,
+                                                "clickable": false,
+                                                "children": [
+                                                    {
+                                                        "class": "io.flutter.embedding.android.FlutterSurfaceView",
+                                                        "id": null,
+                                                        "resourceId": null,
+                                                        "bounds": [
+                                                            0,
+                                                            0,
+                                                            1080,
+                                                            2400
+                                                        ],
+                                                        "visibility": "VISIBLE",
+                                                        "shown": true,
+                                                        "focused": false,
+                                                        "hasFocus": false,
+                                                        "hasWindowFocus": true,
+                                                        "focusable": false,
+                                                        "enabled": true,
+                                                        "clickable": false
+                                                    }
+                                                ]
+                                            }
+                                        ]
+                                    }
+                                ]
+                            }
+                        ]
+                    },
+                    {
+                        "class": "e2.e",
+                        "id": null,
+                        "resourceId": null,
+                        "bounds": [
+                            0,
+                            0,
+                            1080,
+                            2400
+                        ],
+                        "visibility": "VISIBLE",
+                        "shown": true,
+                        "focused": false,
+                        "hasFocus": false,
+                        "hasWindowFocus": true,
+                        "focusable": false,
+                        "enabled": true,
+                        "clickable": false,
+                        "children": [
+                            {
+                                "class": "android.view.View",
+                                "id": null,
+                                "resourceId": null,
+                                "bounds": [
+                                    0,
+                                    0,
+                                    0,
+                                    0
+                                ],
+                                "visibility": "GONE",
+                                "shown": false,
+                                "focused": false,
+                                "hasFocus": false,
+                                "hasWindowFocus": true,
+                                "focusable": false,
+                                "enabled": true,
+                                "clickable": false
+                            },
+                            {
+                                "class": "android.view.View",
+                                "id": null,
+                                "resourceId": null,
+                                "bounds": [
+                                    0,
+                                    0,
+                                    0,
+                                    0
+                                ],
+                                "visibility": "GONE",
+                                "shown": false,
+                                "focused": false,
+                                "hasFocus": false,
+                                "hasWindowFocus": true,
+                                "focusable": false,
+                                "enabled": true,
+                                "clickable": false
+                            },
+                            {
+                                "class": "android.view.View",
+                                "id": null,
+                                "resourceId": null,
+                                "bounds": [
+                                    0,
+                                    0,
+                                    0,
+                                    0
+                                ],
+                                "visibility": "GONE",
+                                "shown": false,
+                                "focused": false,
+                                "hasFocus": false,
+                                "hasWindowFocus": true,
+                                "focusable": false,
+                                "enabled": true,
+                                "clickable": false
+                            },
+                            {
+                                "class": "android.view.View",
+                                "id": null,
+                                "resourceId": null,
+                                "bounds": [
+                                    0,
+                                    0,
+                                    0,
+                                    0
+                                ],
+                                "visibility": "GONE",
+                                "shown": false,
+                                "focused": false,
+                                "hasFocus": false,
+                                "hasWindowFocus": true,
+                                "focusable": false,
+                                "enabled": true,
+                                "clickable": false
+                            }
+                        ]
+                    }
+                ]
+            }
+        }
+    ]
+}

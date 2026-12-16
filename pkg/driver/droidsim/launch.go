@@ -14,6 +14,8 @@ import (
 // LaunchApp starts appID's launcher activity with `am start -W -n` and waits
 // until its window is drawn, answering on the control socket and settled.
 func (c *Client) LaunchApp(appID string, arguments map[string]interface{}) error {
+	c.setAppID(appID)
+	c.clearBridge()
 	comp, err := c.Launcher(appID)
 	if err != nil {
 		return err
@@ -31,8 +33,19 @@ func (c *Client) LaunchApp(appID string, arguments map[string]interface{}) error
 		}
 	}
 	c.Invalidate()
-	if err := c.WaitForApp(appID, c.LaunchTimeout); err != nil {
+	d, err := c.waitForApp(appID, c.LaunchTimeout)
+	if err != nil {
 		return err
+	}
+	if isFlutterDump(d) {
+		c.DiscoverBridge(appID, 2*time.Second)
+	} else {
+		c.mu.Lock()
+		mode := c.bridgeMode
+		c.mu.Unlock()
+		if mode == -2 || mode > 0 {
+			c.DiscoverBridge(appID, 0)
+		}
 	}
 	c.awaitFirstFrame()
 	return nil
@@ -52,18 +65,23 @@ func (c *Client) startActivity(comp string, arguments map[string]interface{}) er
 
 // WaitForApp waits until appID has a drawn window on the control socket.
 func (c *Client) WaitForApp(appID string, timeout time.Duration) error {
+	_, err := c.waitForApp(appID, timeout)
+	return err
+}
+
+func (c *Client) waitForApp(appID string, timeout time.Duration) (*droidsim.ViewDump, error) {
 	deadline := time.Now().Add(timeout)
 	var last error
 	for {
 		if c.sock.SocketExists() {
 			cx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
-			d, err := c.sock.DumpViews(cx)
+			d, err := c.dumpViews(cx)
 			cancel()
 			switch {
 			case err != nil:
 				last = err
 			case d.WindowsDrawn() && hasAppWindow(d, appID):
-				return nil
+				return d, nil
 			default:
 				last = fmt.Errorf("no drawn window of %s yet", appID)
 			}
@@ -71,10 +89,39 @@ func (c *Client) WaitForApp(appID string, timeout time.Duration) error {
 			last = droidsim.ErrNotRunning
 		}
 		if time.Now().After(deadline) {
-			return fmt.Errorf("%w: %s within %s: %v", errNoApp, appID, timeout, last)
+			return nil, fmt.Errorf("%w: %s within %s: %v", errNoApp, appID, timeout, last)
 		}
 		time.Sleep(50 * time.Millisecond)
 	}
+}
+
+func isFlutterDump(d *droidsim.ViewDump) bool {
+	if d == nil {
+		return false
+	}
+	var walk func(*droidsim.Node) bool
+	walk = func(n *droidsim.Node) bool {
+		if n == nil {
+			return false
+		}
+		if strings.Contains(n.Class, "FlutterView") ||
+			strings.Contains(n.Class, "FlutterSurfaceView") ||
+			strings.Contains(n.Class, "FlutterTextureView") {
+			return true
+		}
+		for _, ch := range n.Children {
+			if walk(ch) {
+				return true
+			}
+		}
+		return false
+	}
+	for _, w := range d.Windows {
+		if walk(w.Root) {
+			return true
+		}
+	}
+	return false
 }
 
 // hasAppWindow reports whether a window of appID is up: its title, or its

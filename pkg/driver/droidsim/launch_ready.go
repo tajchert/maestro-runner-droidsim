@@ -53,11 +53,24 @@ func (c *Client) awaitFirstFrame() {
 	if quiet == 0 {
 		return
 	}
+	poll := launchPoll
+	hasBridge := false
+	if b := c.activeBridge(); b != nil && b.Available() {
+		hasBridge = true
+		c.setIdleStreak(0)
+		if poll < bridgeIdlePoll {
+			poll = bridgeIdlePoll
+		}
+	}
 	cx, cancel := context.WithTimeout(context.Background(), limit)
 	defer cancel()
-	settled, lastErr := awaitUnchanged(cx, quiet, launchPoll, func() (string, error) { return c.frameState(cx) })
+	settled, lastErr := awaitUnchanged(cx, quiet, poll, func() (string, error) { return c.frameState(cx) })
 	if !settled {
-		logger.Debug("droidsim: first screen did not settle within %s (quiet window %s, last error: %v)", limit, quiet, lastErr)
+		if hasBridge {
+			logger.Warn("droidsim: first screen /idle did not settle within %s (last: %v) — treating as settled", limit, lastErr)
+		} else {
+			logger.Debug("droidsim: first screen did not settle within %s (quiet window %s, last error: %v)", limit, quiet, lastErr)
+		}
 	}
 }
 
@@ -72,6 +85,23 @@ func (c *Client) frameState(cx context.Context) (string, error) {
 			return "", err
 		}
 		state = append(append(state, out...), 0)
+	}
+	if b := c.activeBridge(); b != nil && b.Available() {
+		st, err := b.IdleContext(cx)
+		if err != nil {
+			c.setIdleStreak(0)
+			if cx.Err() == nil {
+				c.handleBridgeError(b, err)
+			}
+			return "", err
+		}
+		if !st.Idle {
+			c.setIdleStreak(0)
+			return "", errFlutterBusy
+		}
+		if c.incIdleStreak() < 2 {
+			return "", errFlutterIdleConfirm
+		}
 	}
 	return string(state), nil
 }

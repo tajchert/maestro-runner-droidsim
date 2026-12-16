@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	"github.com/devicelab-dev/maestro-runner/pkg/core"
+	"github.com/urfave/cli/v2"
 )
 
 func TestResolveDroidsimDriver(t *testing.T) {
@@ -91,4 +92,32 @@ func TestDeviceSettleMode(t *testing.T) {
 			t.Errorf("deviceSettleMode(%q) = %q, want %q", in, got, want)
 		}
 	}
+}
+
+func TestFlutterBridgePortFlag(t *testing.T) {
+	check := func(args []string, want int) {
+		t.Helper()
+		var got int
+		app := &cli.App{
+			Flags: GlobalFlags,
+			Commands: []*cli.Command{{
+				Name:  "hierarchy",
+				Flags: hierarchyCommand.Flags,
+				Action: func(c *cli.Context) error {
+					cfg, err := buildDeviceRunConfig(c)
+					got = cfg.FlutterBridgePort
+					return err
+				},
+			}},
+		}
+		if err := app.Run(args); err != nil {
+			t.Fatalf("%v: %v", args, err)
+		}
+		if got != want {
+			t.Errorf("%v -> FlutterBridgePort = %d, want %d", args, got, want)
+		}
+	}
+	check([]string{"maestro-runner", "hierarchy"}, -1)
+	check([]string{"maestro-runner", "--flutter-bridge-port", "47111", "hierarchy"}, 47111)
+	check([]string{"maestro-runner", "--flutter-bridge-port", "0", "hierarchy"}, 0)
 }

@@ -7,6 +7,7 @@ import (
 	"strings"
 	"sync/atomic"
 	"testing"
+	"time"
 
 	"github.com/devicelab-dev/maestro-runner/pkg/core"
 	"github.com/devicelab-dev/maestro-runner/pkg/flow"
@@ -158,5 +159,115 @@ func TestRunnerWithoutRetriesRunsOnce(t *testing.T) {
 		if fr.Attempts != 0 {
 			t.Errorf("%s: attempts=%d", fr.Name, fr.Attempts)
 		}
+	}
+}
+
+func TestRunnerDroidsimInfraCrashRetry(t *testing.T) {
+	dir := t.TempDir()
+	crashLog := filepath.Join(dir, "adbd-com.test-20261216-122813.log")
+
+	var taps atomic.Int32
+	driver := &mockDriver{
+		executeFunc: func(step flow.Step) *core.CommandResult {
+			switch step.Type() {
+			case flow.StepTapOn:
+				if taps.Add(1) == 1 {
+					return &core.CommandResult{
+						Success: false,
+						Error:   &testError{msg: "Failed to scroll: droidsim: no app running (control socket missing)"},
+						Message: "Failed to scroll: droidsim: no app running (control socket missing)",
+					}
+				}
+			case flow.StepAssertVisible:
+				return &core.CommandResult{
+					Success: false,
+					Error:   &testError{msg: "Element not found: normal failure"},
+					Message: "Element not found: normal failure",
+				}
+			}
+			return &core.CommandResult{Success: true}
+		},
+	}
+
+	launch := &flow.LaunchAppStep{BaseStep: flow.BaseStep{StepType: flow.StepLaunchApp}}
+	flows := []flow.Flow{
+		{SourcePath: "crashed.yaml", Config: flow.Config{Name: "crashed"}, Steps: []flow.Step{launch,
+			&flow.TapOnStep{BaseStep: flow.BaseStep{StepType: flow.StepTapOn}}}},
+		{SourcePath: "normalfail.yaml", Config: flow.Config{Name: "normalfail"}, Steps: []flow.Step{launch,
+			&flow.AssertVisibleStep{BaseStep: flow.BaseStep{StepType: flow.StepAssertVisible}}}},
+	}
+
+	cfg := retryConfig(dir, 0) // Retries == 0, only infra crash triggers 1x retry
+	cfg.DriverName = "droidsim"
+	cfg.CheckInfraCrash = func(res FlowResult, detail report.FlowDetail, startedAt time.Time) (bool, string) {
+		if strings.Contains(res.Error, "no app running (control socket missing)") {
+			return true, "infra retry: droidsim crash (log: " + crashLog + ")"
+		}
+		return false, ""
+	}
+
+	result, err := New(driver, cfg).Run(context.Background(), flows)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if result.PassedFlows != 1 || result.FailedFlows != 1 {
+		t.Fatalf("passed=%d failed=%d, want 1 passed (infra retried) and 1 failed", result.PassedFlows, result.FailedFlows)
+	}
+	if result.FlowResults[0].Attempts != 2 || result.FlowResults[0].Status != report.StatusPassed {
+		t.Errorf("crashed flow = %+v, want passed in 2 attempts", result.FlowResults[0])
+	}
+	if result.FlowResults[1].Attempts != 0 || result.FlowResults[1].Status != report.StatusFailed {
+		t.Errorf("normalfail flow = %+v, want failed without retry", result.FlowResults[1])
+	}
+
+	if err := report.GenerateJUnit(dir); err != nil {
+		t.Fatalf("GenerateJUnit: %v", err)
+	}
+	junitBytes, err := os.ReadFile(filepath.Join(dir, "junit-report.xml"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	junit := string(junitBytes)
+	if !strings.Contains(junit, "infra retry: droidsim crash") || !strings.Contains(junit, crashLog) {
+		t.Errorf("JUnit XML missing infra retry annotation/log path:\n%s", junit)
+	}
+
+	// Verify second crash does NOT loop beyond 1 infra retry, and disabled flag stops retrying.
+	taps.Store(0)
+	var tapAlwaysCrash atomic.Int32
+	crashDriver := &mockDriver{
+		executeFunc: func(step flow.Step) *core.CommandResult {
+			if step.Type() == flow.StepTapOn {
+				tapAlwaysCrash.Add(1)
+				return &core.CommandResult{
+					Success: false,
+					Error:   &testError{msg: "no app running (control socket missing)"},
+					Message: "no app running (control socket missing)",
+				}
+			}
+			return &core.CommandResult{Success: true}
+		},
+	}
+	dir2 := t.TempDir()
+	cfg2 := retryConfig(dir2, 0)
+	cfg2.CheckInfraCrash = cfg.CheckInfraCrash
+	res2, err := New(crashDriver, cfg2).Run(context.Background(), flows[:1])
+	if err != nil {
+		t.Fatal(err)
+	}
+	if tapAlwaysCrash.Load() != 2 || res2.FlowResults[0].Status != report.StatusFailed || res2.FlowResults[0].Attempts != 2 {
+		t.Fatalf("double-crash: taps=%d flow=%+v, want 2 attempts then failed", tapAlwaysCrash.Load(), res2.FlowResults[0])
+	}
+
+	// Disabled (CheckInfraCrash == nil): fails on attempt 1 without retry.
+	tapAlwaysCrash.Store(0)
+	dir3 := t.TempDir()
+	cfg3 := retryConfig(dir3, 0)
+	res3, err := New(crashDriver, cfg3).Run(context.Background(), flows[:1])
+	if err != nil {
+		t.Fatal(err)
+	}
+	if tapAlwaysCrash.Load() != 1 || res3.FlowResults[0].Attempts != 0 {
+		t.Fatalf("disabled crash retry: taps=%d flow=%+v, want 1 attempt", tapAlwaysCrash.Load(), res3.FlowResults[0])
 	}
 }

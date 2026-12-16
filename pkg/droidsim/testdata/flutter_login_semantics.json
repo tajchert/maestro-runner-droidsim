@@ -1,0 +1,589 @@
+{
+    "roots": [
+        {
+            "nodeId": 0,
+            "identifier": "",
+            "label": "",
+            "value": "",
+            "hint": "",
+            "bounds": [
+                0,
+                0,
+                1080,
+                2400
+            ],
+            "clickable": false,
+            "longClickable": false,
+            "scrollable": false,
+            "textField": false,
+            "password": false,
+            "focused": false,
+            "enabled": true,
+            "checkable": false,
+            "checked": false,
+            "selected": false,
+            "children": [
+                {
+                    "nodeId": 1,
+                    "identifier": "",
+                    "label": "",
+                    "value": "",
+                    "hint": "",
+                    "bounds": [
+                        0,
+                        0,
+                        1080,
+                        2400
+                    ],
+                    "clickable": true,
+                    "longClickable": false,
+                    "scrollable": false,
+                    "textField": false,
+                    "password": false,
+                    "focused": false,
+                    "enabled": true,
+                    "checkable": false,
+                    "checked": false,
+                    "selected": false,
+                    "children": [
+                        {
+                            "nodeId": 4,
+                            "identifier": "",
+                            "label": "",
+                            "value": "",
+                            "hint": "",
+                            "bounds": [
+                                0,
+                                0,
+                                1080,
+                                2400
+                            ],
+                            "clickable": false,
+                            "longClickable": false,
+                            "scrollable": false,
+                            "textField": false,
+                            "password": false,
+                            "focused": false,
+                            "enabled": true,
+                            "checkable": false,
+                            "checked": false,
+                            "selected": false,
+                            "children": [
+                                {
+                                    "nodeId": 5,
+                                    "identifier": "",
+                                    "label": "",
+                                    "value": "",
+                                    "hint": "",
+                                    "bounds": [
+                                        0,
+                                        0,
+                                        1080,
+                                        2400
+                                    ],
+                                    "clickable": false,
+                                    "longClickable": false,
+                                    "scrollable": false,
+                                    "textField": false,
+                                    "password": false,
+                                    "focused": false,
+                                    "enabled": true,
+                                    "checkable": false,
+                                    "checked": false,
+                                    "selected": false,
+                                    "children": [
+                                        {
+                                            "nodeId": 6,
+                                            "identifier": "",
+                                            "label": "",
+                                            "value": "",
+                                            "hint": "",
+                                            "bounds": [
+                                                0,
+                                                0,
+                                                1080,
+                                                2400
+                                            ],
+                                            "clickable": false,
+                                            "longClickable": false,
+                                            "scrollable": false,
+                                            "textField": false,
+                                            "password": false,
+                                            "focused": false,
+                                            "enabled": true,
+                                            "checkable": false,
+                                            "checked": false,
+                                            "selected": false,
+                                            "children": []
+                                        },
+                                        {
+                                            "nodeId": 7,
+                                            "identifier": "",
+                                            "label": "",
+                                            "value": "",
+                                            "hint": "",
+                                            "bounds": [
+                                                0,
+                                                0,
+                                                1080,
+                                                2400
+                                            ],
+                                            "clickable": false,
+                                            "longClickable": false,
+                                            "scrollable": false,
+                                            "textField": false,
+                                            "password": false,
+                                            "focused": false,
+                                            "enabled": true,
+                                            "checkable": false,
+                                            "checked": false,
+                                            "selected": false,
+                                            "children": [
+                                                {
+                                                    "nodeId": 24,
+                                                    "identifier": "",
+                                                    "label": "",
+                                                    "value": "",
+                                                    "hint": "",
+                                                    "bounds": [
+                                                        0,
+                                                        0,
+                                                        1080,
+                                                        2400
+                                                    ],
+                                                    "clickable": false,
+                                                    "longClickable": false,
+                                                    "scrollable": false,
+                                                    "textField": false,
+                                                    "password": false,
+                                                    "focused": false,
+                                                    "enabled": true,
+                                                    "checkable": false,
+                                                    "checked": false,
+                                                    "selected": false,
+                                                    "children": [
+                                                        {
+                                                            "nodeId": 8,
+                                                            "identifier": "",
+                                                            "label": "\ud83c\uddfb\ud83c\uddf3\nVI",
+                                                            "value": "",
+                                                            "hint": "",
+                                                            "bounds": [
+                                                                785,
+                                                                33,
+                                                                983,
+                                                                129
+                                                            ],
+                                                            "clickable": true,
+                                                            "longClickable": false,
+                                                            "scrollable": false,
+                                                            "textField": false,
+                                                            "password": false,
+                                                            "focused": false,
+                                                            "enabled": true,
+                                                            "checkable": false,
+                                                            "checked": false,
+                                                            "selected": false,
+                                                            "children": []
+                                                        },
+                                                        {
+                                                            "nodeId": 9,
+                                                            "identifier": "",
+                                                            "label": "",
+                                                            "value": "",
+                                                            "hint": "",
+                                                            "bounds": [
+                                                                362,
+                                                                407,
+                                                                718,
+                                                                517
+                                                            ],
+                                                            "clickable": true,
+                                                            "longClickable": false,
+                                                            "scrollable": false,
+                                                            "textField": false,
+                                                            "password": false,
+                                                            "focused": false,
+                                                            "enabled": true,
+                                                            "checkable": false,
+                                                            "checked": false,
+                                                            "selected": false,
+                                                            "children": []
+                                                        },
+                                                        {
+                                                            "nodeId": 10,
+                                                            "identifier": "",
+                                                            "label": "",
+                                                            "value": "",
+                                                            "hint": "",
+                                                            "bounds": [
+                                                                66,
+                                                                795,
+                                                                1014,
+                                                                1605
+                                                            ],
+                                                            "clickable": false,
+                                                            "longClickable": false,
+                                                            "scrollable": false,
+                                                            "textField": false,
+                                                            "password": false,
+                                                            "focused": false,
+                                                            "enabled": true,
+                                                            "checkable": false,
+                                                            "checked": false,
+                                                            "selected": false,
+                                                            "children": [
+                                                                {
+                                                                    "nodeId": 11,
+                                                                    "identifier": "account_login_inp_login_usernameacc",
+                                                                    "label": "T\u00ean \u0111\u0103ng nh\u1eadp",
+                                                                    "value": "huy",
+                                                                    "hint": "",
+                                                                    "bounds": [
+                                                                        66,
+                                                                        795,
+                                                                        1014,
+                                                                        952
+                                                                    ],
+                                                                    "clickable": true,
+                                                                    "longClickable": false,
+                                                                    "scrollable": false,
+                                                                    "textField": true,
+                                                                    "password": false,
+                                                                    "focused": false,
+                                                                    "enabled": true,
+                                                                    "checkable": false,
+                                                                    "checked": false,
+                                                                    "selected": false,
+                                                                    "children": []
+                                                                },
+                                                                {
+                                                                    "nodeId": 13,
+                                                                    "identifier": "account_login_inp_common_field_password",
+                                                                    "label": "M\u1eadt kh\u1ea9u",
+                                                                    "value": "",
+                                                                    "hint": "",
+                                                                    "bounds": [
+                                                                        66,
+                                                                        994,
+                                                                        1014,
+                                                                        1151
+                                                                    ],
+                                                                    "clickable": true,
+                                                                    "longClickable": false,
+                                                                    "scrollable": false,
+                                                                    "textField": false,
+                                                                    "password": false,
+                                                                    "focused": false,
+                                                                    "enabled": true,
+                                                                    "checkable": false,
+                                                                    "checked": false,
+                                                                    "selected": false,
+                                                                    "children": [
+                                                                        {
+                                                                            "nodeId": 14,
+                                                                            "identifier": "",
+                                                                            "label": "Nh\u1eadp m\u1eadt kh\u1ea9u",
+                                                                            "value": "",
+                                                                            "hint": "",
+                                                                            "bounds": [
+                                                                                66,
+                                                                                1072,
+                                                                                1014,
+                                                                                1151
+                                                                            ],
+                                                                            "clickable": true,
+                                                                            "longClickable": false,
+                                                                            "scrollable": false,
+                                                                            "textField": true,
+                                                                            "password": true,
+                                                                            "focused": false,
+                                                                            "enabled": true,
+                                                                            "checkable": false,
+                                                                            "checked": false,
+                                                                            "selected": false,
+                                                                            "children": []
+                                                                        },
+                                                                        {
+                                                                            "nodeId": 15,
+                                                                            "identifier": "account_login_tap_ic_eye_off",
+                                                                            "label": "",
+                                                                            "value": "",
+                                                                            "hint": "",
+                                                                            "bounds": [
+                                                                                962,
+                                                                                1080,
+                                                                                1014,
+                                                                                1132
+                                                                            ],
+                                                                            "clickable": true,
+                                                                            "longClickable": false,
+                                                                            "scrollable": false,
+                                                                            "textField": false,
+                                                                            "password": false,
+                                                                            "focused": false,
+                                                                            "enabled": true,
+                                                                            "checkable": false,
+                                                                            "checked": false,
+                                                                            "selected": false,
+                                                                            "children": []
+                                                                        }
+                                                                    ]
+                                                                },
+                                                                {
+                                                                    "nodeId": 25,
+                                                                    "identifier": "account_login_tap_account_forgotpassquestion",
+                                                                    "label": "Qu\u00ean m\u1eadt kh\u1ea9u?",
+                                                                    "value": "",
+                                                                    "hint": "",
+                                                                    "bounds": [
+                                                                        66,
+                                                                        1188,
+                                                                        339,
+                                                                        1232
+                                                                    ],
+                                                                    "clickable": true,
+                                                                    "longClickable": false,
+                                                                    "scrollable": false,
+                                                                    "textField": false,
+                                                                    "password": false,
+                                                                    "focused": false,
+                                                                    "enabled": true,
+                                                                    "checkable": false,
+                                                                    "checked": false,
+                                                                    "selected": false,
+                                                                    "children": []
+                                                                },
+                                                                {
+                                                                    "nodeId": 26,
+                                                                    "identifier": "account_login_tap_login_loginchangeuser",
+                                                                    "label": "\u0110\u1ed5i t\u00e0i kho\u1ea3n",
+                                                                    "value": "",
+                                                                    "hint": "",
+                                                                    "bounds": [
+                                                                        750,
+                                                                        1184,
+                                                                        1014,
+                                                                        1236
+                                                                    ],
+                                                                    "clickable": true,
+                                                                    "longClickable": false,
+                                                                    "scrollable": false,
+                                                                    "textField": false,
+                                                                    "password": false,
+                                                                    "focused": false,
+                                                                    "enabled": true,
+                                                                    "checkable": false,
+                                                                    "checked": false,
+                                                                    "selected": false,
+                                                                    "children": []
+                                                                },
+                                                                {
+                                                                    "nodeId": 17,
+                                                                    "identifier": "account_login_btn_login_loginbtn",
+                                                                    "label": "",
+                                                                    "value": "",
+                                                                    "hint": "",
+                                                                    "bounds": [
+                                                                        66,
+                                                                        1302,
+                                                                        855,
+                                                                        1428
+                                                                    ],
+                                                                    "clickable": false,
+                                                                    "longClickable": false,
+                                                                    "scrollable": false,
+                                                                    "textField": false,
+                                                                    "password": false,
+                                                                    "focused": false,
+                                                                    "enabled": true,
+                                                                    "checkable": false,
+                                                                    "checked": false,
+                                                                    "selected": false,
+                                                                    "children": [
+                                                                        {
+                                                                            "nodeId": 18,
+                                                                            "identifier": "",
+                                                                            "label": "\u0110\u0103ng nh\u1eadp",
+                                                                            "value": "",
+                                                                            "hint": "",
+                                                                            "bounds": [
+                                                                                66,
+                                                                                1302,
+                                                                                855,
+                                                                                1428
+                                                                            ],
+                                                                            "clickable": false,
+                                                                            "longClickable": false,
+                                                                            "scrollable": false,
+                                                                            "textField": false,
+                                                                            "password": false,
+                                                                            "focused": false,
+                                                                            "enabled": false,
+                                                                            "checkable": false,
+                                                                            "checked": false,
+                                                                            "selected": false,
+                                                                            "children": []
+                                                                        }
+                                                                    ]
+                                                                },
+                                                                {
+                                                                    "nodeId": 27,
+                                                                    "identifier": "",
+                                                                    "label": "",
+                                                                    "value": "",
+                                                                    "hint": "",
+                                                                    "bounds": [
+                                                                        888,
+                                                                        1302,
+                                                                        1014,
+                                                                        1428
+                                                                    ],
+                                                                    "clickable": true,
+                                                                    "longClickable": false,
+                                                                    "scrollable": false,
+                                                                    "textField": false,
+                                                                    "password": false,
+                                                                    "focused": false,
+                                                                    "enabled": true,
+                                                                    "checkable": false,
+                                                                    "checked": false,
+                                                                    "selected": false,
+                                                                    "children": []
+                                                                },
+                                                                {
+                                                                    "nodeId": 19,
+                                                                    "identifier": "",
+                                                                    "label": "B\u1ea1n ch\u01b0a c\u00f3 t\u00e0i kho\u1ea3n?",
+                                                                    "value": "",
+                                                                    "hint": "",
+                                                                    "bounds": [
+                                                                        262,
+                                                                        1516,
+                                                                        666,
+                                                                        1561
+                                                                    ],
+                                                                    "clickable": false,
+                                                                    "longClickable": false,
+                                                                    "scrollable": false,
+                                                                    "textField": false,
+                                                                    "password": false,
+                                                                    "focused": false,
+                                                                    "enabled": true,
+                                                                    "checkable": false,
+                                                                    "checked": false,
+                                                                    "selected": false,
+                                                                    "children": []
+                                                                },
+                                                                {
+                                                                    "nodeId": 20,
+                                                                    "identifier": "account_login_tap_login_register",
+                                                                    "label": " \u0110\u0103ng k\u00fd",
+                                                                    "value": "",
+                                                                    "hint": "",
+                                                                    "bounds": [
+                                                                        666,
+                                                                        1516,
+                                                                        818,
+                                                                        1561
+                                                                    ],
+                                                                    "clickable": true,
+                                                                    "longClickable": false,
+                                                                    "scrollable": false,
+                                                                    "textField": false,
+                                                                    "password": false,
+                                                                    "focused": false,
+                                                                    "enabled": true,
+                                                                    "checkable": false,
+                                                                    "checked": false,
+                                                                    "selected": false,
+                                                                    "children": []
+                                                                }
+                                                            ]
+                                                        },
+                                                        {
+                                                            "nodeId": 21,
+                                                            "identifier": "",
+                                                            "label": "G\u1ecdi",
+                                                            "value": "",
+                                                            "hint": "",
+                                                            "bounds": [
+                                                                66,
+                                                                2282,
+                                                                196,
+                                                                2334
+                                                            ],
+                                                            "clickable": true,
+                                                            "longClickable": false,
+                                                            "scrollable": false,
+                                                            "textField": false,
+                                                            "password": false,
+                                                            "focused": false,
+                                                            "enabled": true,
+                                                            "checkable": false,
+                                                            "checked": false,
+                                                            "selected": false,
+                                                            "children": []
+                                                        },
+                                                        {
+                                                            "nodeId": 22,
+                                                            "identifier": "",
+                                                            "label": "1900 33 69",
+                                                            "value": "",
+                                                            "hint": "",
+                                                            "bounds": [
+                                                                207,
+                                                                2285,
+                                                                397,
+                                                                2330
+                                                            ],
+                                                            "clickable": true,
+                                                            "longClickable": false,
+                                                            "scrollable": false,
+                                                            "textField": false,
+                                                            "password": false,
+                                                            "focused": false,
+                                                            "enabled": true,
+                                                            "checkable": false,
+                                                            "checked": false,
+                                                            "selected": false,
+                                                            "children": []
+                                                        },
+                                                        {
+                                                            "nodeId": 23,
+                                                            "identifier": "",
+                                                            "label": "Chat v\u1edbi EasyPos",
+                                                            "value": "",
+                                                            "hint": "",
+                                                            "bounds": [
+                                                                648,
+                                                                2282,
+                                                                1014,
+                                                                2334
+                                                            ],
+                                                            "clickable": true,
+                                                            "longClickable": false,
+                                                            "scrollable": false,
+                                                            "textField": false,
+                                                            "password": false,
+                                                            "focused": false,
+                                                            "enabled": true,
+                                                            "checkable": false,
+                                                            "checked": false,
+                                                            "selected": false,
+                                                            "children": []
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}

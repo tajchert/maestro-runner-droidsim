@@ -307,6 +307,7 @@ func buildDeviceRunConfig(c *cli.Context) (*RunConfig, error) {
 		DriverStartTimeout: getInt("driver-start-timeout"),
 		NoDriverInstall:    getBool("no-driver-install"),
 		NoFlutterFallback:  getBool("no-flutter-fallback"),
+		FlutterBridgePort:  getInt("flutter-bridge-port"),
 		AndroidTCPForward:  getBool("android-tcp-forward"),
 	}, nil
 }

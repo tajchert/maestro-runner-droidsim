@@ -7,6 +7,7 @@ import (
 	"path/filepath"
 	"runtime/debug"
 	"sync"
+	"time"
 
 	"github.com/devicelab-dev/maestro-runner/pkg/logger"
 
@@ -83,6 +84,11 @@ type RunnerConfig struct {
 	// ignores it.
 	Pauser FailurePauser
 
+	// CheckInfraCrash, when set, classifies failed flow attempts caused by an
+	// infrastructure crash (such as droidsim SIGSEGV) so they are retried once
+	// automatically even when Retries == 0.
+	CheckInfraCrash CrashCheckFunc
+
 	// Device information (set by executor)
 	DeviceInfo *report.Device
 
@@ -105,6 +111,11 @@ type RunnerConfig struct {
 	OnNestedFlowStart func(depth int, desc string)
 	OnFlowEnd         func(name string, passed bool, durationMs int64, errMsg string)
 }
+
+// CrashCheckFunc inspects a failed flow attempt that started at startedAt and
+// returns true plus a report reason (e.g. "infra retry: droidsim crash (<log>)")
+// when the failure was caused by an infrastructure crash.
+type CrashCheckFunc func(res FlowResult, detail report.FlowDetail, startedAt time.Time) (crashed bool, reason string)
 
 // RunResult contains the outcome of a test run.
 type RunResult struct {
@@ -191,10 +202,12 @@ func (r *Runner) Run(ctx context.Context, flows []flow.Flow) (*RunResult, error)
 	retries := newFlowRetries(r.config, flowDetails)
 
 	// Execute flows
-	results := r.executeFlows(ctx, expandedFlows, flowDetails, indexWriter)
+	startedAt := make([]time.Time, len(expandedFlows))
+	results := r.executeFlows(ctx, expandedFlows, flowDetails, startedAt, indexWriter)
 	if retries != nil {
-		retries.run(ctx, results, indexWriter, func(indexes []int) {
+		retries.run(ctx, results, startedAt, indexWriter, func(indexes []int) {
 			for _, i := range indexes {
+				startedAt[i] = time.Now()
 				results[i] = r.executeFlow(ctx, expandedFlows[i], &flowDetails[i], indexWriter, i, len(expandedFlows))
 			}
 		})
@@ -232,7 +245,7 @@ func failCancelledRun(result *RunResult) {
 }
 
 // executeFlows runs flows either sequentially or in parallel.
-func (r *Runner) executeFlows(ctx context.Context, flows []flow.Flow, flowDetails []report.FlowDetail, indexWriter *report.IndexWriter) []FlowResult {
+func (r *Runner) executeFlows(ctx context.Context, flows []flow.Flow, flowDetails []report.FlowDetail, startedAt []time.Time, indexWriter *report.IndexWriter) []FlowResult {
 	results := make([]FlowResult, len(flows))
 
 	totalFlows := len(flows)
@@ -261,6 +274,7 @@ func (r *Runner) executeFlows(ctx context.Context, flows []flow.Flow, flowDetail
 				results[i] = skipped
 				continue
 			}
+			startedAt[i] = time.Now()
 			results[i] = r.executeFlow(ctx, flows[i], &flowDetails[i], indexWriter, i, totalFlows)
 			gate.record(&flows[i], results[i])
 		}
@@ -299,6 +313,7 @@ func (r *Runner) executeFlows(ctx context.Context, flows []flow.Flow, flowDetail
 				sem <- struct{}{}        // Acquire
 				defer func() { <-sem }() // Release
 
+				startedAt[idx] = time.Now()
 				result := r.executeFlow(ctx, flows[idx], &flowDetails[idx], indexWriter, idx, totalFlows)
 				results[idx] = result
 
